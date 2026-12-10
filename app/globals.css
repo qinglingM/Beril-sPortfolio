@@ -145,9 +145,7 @@ button:disabled { cursor: wait; opacity: .65; }
 .showing-count { color: var(--muted); font-size: 12px; margin: 19px 0 0; }
 .site-footer { display: flex; align-items: center; gap: 15px; padding-block: 23px 29px; border-top: 1px solid var(--line); }
 .site-footer .wordmark { font-size: 24px; }
-.site-footer p, .footer-admin { font-size: 12px; color: var(--muted); }
-.footer-admin { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
-.footer-admin:hover { color: var(--ink); }
+.site-footer p { font-size: 12px; color: var(--muted); }
 
 .empty-state { min-height: 240px; padding: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; border: 1px dashed #d6dbc9; border-radius: 14px; background: #ffffff8c; color: var(--muted); }
 .empty-state h1, .empty-state h3 { font: 700 27px/1.12 var(--display); letter-spacing: -.05em; margin: 0; color: var(--ink); }
@@ -269,8 +267,6 @@ button:disabled { cursor: wait; opacity: .65; }
   .sync-action p { text-align: left; }
   .site-footer { gap: 12px; }
   .site-footer p { font-size: 11px; }
-  .footer-admin { font-size: 11px; gap: 4px; }
-  .footer-admin svg { width: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001s !important; transition-duration: .001s !important; }
