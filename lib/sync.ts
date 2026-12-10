@@ -1,5 +1,5 @@
 import "server-only";
-import { syncLookbackDays } from "./config";
+import { syncWindows } from "./config";
 import { db } from "./db";
 import { installation, repositories, repository, repositoryUpdatedAt, snapshot } from "./github";
 
@@ -12,8 +12,10 @@ export async function syncGitHub(source: SyncSource, target?: Target, expectedIn
   const started = new Date().toISOString();
   const client = db();
   try {
-    const lookback = syncLookbackDays();
-    const cutoff = lookback === null ? null : Date.parse(started) - lookback * 86_400_000;
+    const { updatedDays, createdDays } = syncWindows();
+    const startedAt = Date.parse(started);
+    const updatedCutoff = updatedDays === null ? null : startedAt - updatedDays * 86_400_000;
+    const createdCutoff = createdDays === null ? null : startedAt - createdDays * 86_400_000;
     const app = await installation();
     if (app && expectedInstallation && app.id !== expectedInstallation) return null;
     if (!app && source === "manual") throw new Error("Install the GitHub App on your account first.");
@@ -21,7 +23,10 @@ export async function syncGitHub(source: SyncSource, target?: Target, expectedIn
     const token = app ? await app.token() : null;
     const single = target && token ? await repository(target.name, target.id, token) : null;
     const candidates = !token ? [] : target ? (single ? [single] : []) : await repositories(token);
-    const repos = cutoff === null ? candidates : candidates.filter((repo) => Date.parse(repositoryUpdatedAt(repo)) >= cutoff);
+    const repos = candidates.filter((repo) =>
+      (updatedCutoff === null && createdCutoff === null) ||
+      (updatedCutoff !== null && Date.parse(repositoryUpdatedAt(repo)) >= updatedCutoff) ||
+      (createdCutoff !== null && Date.parse(repo.created_at) >= createdCutoff));
     const snapshots: Snapshot[] = [];
     let warnings = 0;
 

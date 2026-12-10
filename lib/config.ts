@@ -5,14 +5,21 @@ export const demoMode = !supabaseUrl && !publishableKey && !process.env.SUPABASE
 export const githubOwner = process.env.GITHUB_OWNER?.trim() || "qinglingM";
 export const githubWebhookActive = process.env.GITHUB_WEBHOOK_ACTIVE !== "false";
 
-export function syncLookbackDays() {
-  const value = process.env.GITHUB_SYNC_LOOKBACK_DAYS?.trim();
+function configuredDays(name: "GITHUB_SYNC_LOOKBACK_DAYS" | "GITHUB_SYNC_CREATED_LOOKBACK_DAYS") {
+  const value = process.env[name]?.trim();
   if (!value) return null;
   const days = Number(value);
   if (!/^\d+$/.test(value) || !Number.isSafeInteger(days) || days < 1 || days > 36500) {
-    throw new Error("GITHUB_SYNC_LOOKBACK_DAYS must be a positive whole number of days.");
+    throw new Error(`${name} must be a whole number between 1 and 36500 days.`);
   }
   return days;
+}
+
+export function syncWindows() {
+  return {
+    updatedDays: configuredDays("GITHUB_SYNC_LOOKBACK_DAYS"),
+    createdDays: configuredDays("GITHUB_SYNC_CREATED_LOOKBACK_DAYS"),
+  };
 }
 
 export function githubReady() {
