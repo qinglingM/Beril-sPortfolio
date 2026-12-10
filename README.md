@@ -22,6 +22,8 @@ npm run dev
 
 开发时可以复制 `.env.example` 到 `.env.local`，在本地手动同步。服务端密钥只放在本地环境文件或 Vercel 的环境变量中。生产环境若开启了 Vercel Deployment Protection，需要让 GitHub 的 Webhook 请求可以访问该生产 URL。
 
+设置 `GITHUB_SYNC_LOOKBACK_DAYS=30` 可将收录范围限制为最近 30 天有更新或推送的仓库。手动同步、Webhook 和定时任务使用同一个范围。仓库超出范围后会在下次完整同步时从列表隐藏，展示设置会保留。仅在本地手动同步时，将 `GITHUB_WEBHOOK_ACTIVE` 设为 `false`。
+
 ## 收录和公开规则
 
 - 所有已授权且由 `GITHUB_OWNER` 个人账号拥有的仓库都可收录。私有仓库只在登录后的管理页查看；已移除、转出或失去授权的仓库会从列表隐藏，并保留已保存的展示配置。

@@ -15,9 +15,10 @@ import { EditProject, SyncButton } from "./project-forms";
 type Connection = "demo" | "connected" | "ready" | "offline";
 type SyncLog = { source: string; started_at: string; finished_at: string; outcome: string; added: number; updated: number; removed: number; message: string | null };
 
-export function Workspace({ projects, manage = false, connection, owner, installUrl, log, problem }: {
+export function Workspace({ projects, manage = false, connection, owner, installUrl, log, problem, autoSync = true, lookbackDays }: {
   projects: Project[]; manage?: boolean; connection: Connection; owner: string;
   installUrl?: string; log?: SyncLog | null; problem?: string;
+  autoSync?: boolean; lookbackDays?: number | null;
 }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
@@ -71,8 +72,8 @@ export function Workspace({ projects, manage = false, connection, owner, install
         <div className={`sync-panel ${connection === "connected" ? "is-connected" : ""}`}>
           <div className="sync-pattern" aria-hidden="true"><i /><i /><i /><b /></div>
           <div className="sync-panel-header"><Github size={17} /> GITHUB SYNC</div>
-          <div className="sync-state"><span />{connection === "connected" ? "Auto sync enabled" : demo ? "Preview mode" : connection === "ready" ? "Ready to connect" : "GitHub sync offline"}</div>
-          <div className="sync-caption">{connection === "connected" ? `Connected to @${owner}` : demo ? "Sample projects for this preview" : manage ? "Install the GitHub App to import projects" : `github.com/${owner}`}</div>
+          <div className="sync-state"><span />{connection === "connected" ? (autoSync ? "Auto sync enabled" : "GitHub connected") : demo ? "Preview mode" : connection === "ready" ? "Ready to connect" : "GitHub sync offline"}</div>
+          <div className="sync-caption">{connection === "connected" ? `Connected to @${owner}${autoSync ? "" : " · Manual sync"}` : demo ? "Sample projects for this preview" : manage ? "Install the GitHub App to import projects" : `github.com/${owner}`}</div>
         </div>
       </section>
 
@@ -91,7 +92,8 @@ export function Workspace({ projects, manage = false, connection, owner, install
           <div className="manage-sync-copy">
             <span className="stat-icon mint"><Activity size={18} /></span>
             <div><strong>{demo ? "Dashboard preview" : "GitHub synchronization"}</strong>
-              <p>{demo ? "Try editing the examples in this session." : log ? `Last attempt ${projectDate(log.finished_at)} · ${log.outcome === "error" ? "Failed" : `${log.added} added, ${log.updated} refreshed, ${log.removed} removed`}` : "Your first sync imports all repositories in the GitHub App installation."}</p>
+              <p>{demo ? "Try editing the examples in this session." : log ? `Last attempt ${projectDate(log.finished_at)} · ${log.outcome === "error" ? "Failed" : `${log.added} added, ${log.updated} refreshed, ${log.removed} removed`}` : "Run a sync to import repositories from GitHub."}</p>
+              {lookbackDays && <p>Repositories updated in the last {lookbackDays} days.</p>}
               {log?.message && <p className={log.outcome === "error" ? "error" : ""}>{log.message}</p>}
             </div>
           </div>

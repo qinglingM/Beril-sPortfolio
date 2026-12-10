@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { Shell } from "@/components/shell";
 import { Workspace } from "@/components/workspace";
 import { getOwner } from "@/lib/auth";
-import { demoMode, githubOwner, githubReady } from "@/lib/config";
+import { demoMode, githubOwner, githubReady, githubWebhookActive, syncLookbackDays } from "@/lib/config";
 import { githubConnected, latestSync, listProjects } from "@/lib/db";
 import { exampleProjects } from "@/lib/examples";
 
@@ -19,7 +19,8 @@ export default async function Dashboard() {
   try {
     const [projects, log, installed] = await Promise.all([listProjects(true), latestSync(), githubReady() ? githubConnected() : false]);
     const connection = githubReady() ? installed ? "connected" : "ready" : "offline";
-    return <Shell manage signedIn><Workspace manage projects={projects} log={log} connection={connection} owner={githubOwner} installUrl={installUrl} /></Shell>;
+    return <Shell manage signedIn><Workspace manage projects={projects} log={log} connection={connection} owner={githubOwner}
+      installUrl={installUrl} autoSync={githubWebhookActive} lookbackDays={syncLookbackDays()} /></Shell>;
   } catch (error) {
     console.error("Dashboard data failed to load", error);
     return <Shell manage signedIn><Workspace manage projects={[]} connection="offline" owner={githubOwner} problem="Check the Supabase connection and database migration." /></Shell>;

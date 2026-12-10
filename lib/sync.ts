@@ -1,6 +1,7 @@
 import "server-only";
+import { syncLookbackDays } from "./config";
 import { db } from "./db";
-import { installation, repositories, repository, snapshot } from "./github";
+import { installation, repositories, repository, repositoryUpdatedAt, snapshot } from "./github";
 
 type SyncSource = "manual" | "cron" | "webhook";
 type Target = { id: number; name: string };
@@ -11,13 +12,16 @@ export async function syncGitHub(source: SyncSource, target?: Target, expectedIn
   const started = new Date().toISOString();
   const client = db();
   try {
+    const lookback = syncLookbackDays();
+    const cutoff = lookback === null ? null : Date.parse(started) - lookback * 86_400_000;
     const app = await installation();
     if (app && expectedInstallation && app.id !== expectedInstallation) return null;
     if (!app && source === "manual") throw new Error("Install the GitHub App on your account first.");
 
     const token = app ? await app.token() : null;
     const single = target && token ? await repository(target.name, target.id, token) : null;
-    const repos = !token ? [] : target ? (single ? [single] : []) : await repositories(token);
+    const candidates = !token ? [] : target ? (single ? [single] : []) : await repositories(token);
+    const repos = cutoff === null ? candidates : candidates.filter((repo) => Date.parse(repositoryUpdatedAt(repo)) >= cutoff);
     const snapshots: Snapshot[] = [];
     let warnings = 0;
 

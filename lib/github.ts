@@ -33,6 +33,10 @@ export function belongsToOwner(login: string | undefined) {
   return login?.toLowerCase() === githubOwner.toLowerCase();
 }
 
+export function repositoryUpdatedAt(repo: Pick<Repository, "pushed_at" | "updated_at">) {
+  return repo.pushed_at && repo.pushed_at > repo.updated_at ? repo.pushed_at : repo.updated_at;
+}
+
 async function github<T>(path: string, token: string, method = "GET"): Promise<T> {
   const response = await fetch(`https://api.github.com${path}`, {
     method, cache: "no-store", signal: AbortSignal.timeout(12_000),
@@ -160,7 +164,7 @@ export async function snapshot(repo: Repository, token: string, warn: () => void
   return {
     github_id: repo.id, repo_name: repo.name, description: repo.description, github_url: repo.html_url,
     homepage, deployment_url: deploymentUrl, topics, languages, readme,
-    created_on_github: repo.created_at, updated_on_github: repo.pushed_at && repo.pushed_at > repo.updated_at ? repo.pushed_at : repo.updated_at,
+    created_on_github: repo.created_at, updated_on_github: repositoryUpdatedAt(repo),
     default_branch: repo.default_branch, auto_category: categorize(repo), auto_status: autoStatus,
     is_private: privateRepo, is_disabled: repo.disabled, auto_publish: autoPublish,
   };
